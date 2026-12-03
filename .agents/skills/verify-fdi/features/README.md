@@ -14,18 +14,17 @@ This directory is the maintained source for verifying the user-facing behavior o
 
 - Run every `fdi` invocation through `.agents/skills/verify-fdi/scripts/verify-fdi.sh run` with explicit `--feature` and `--step` names.
 - Keep flag names and arguments literal as written in each recipe.
-- Inspect `stderr.txt` and generated FASTQ files alongside `exit_code.txt`.
-- Copy small verification snapshots (decompressed FASTQ output, checksums, or summaries) into `$EVIDENCE_DIR/<feature-id>/` before running cleanup.
+- Inspect `stderr.txt` and generated output files (FASTQ, BED, or 32-bin TSV stdout) alongside `exit_code.txt`.
+- Copy small verification snapshots (decompressed FASTQ output, BED files, checksums, or summaries) into `$EVIDENCE_DIR/<feature-id>/` before running cleanup.
 - Remove `$WORK_DIR` with `verify-fdi.sh cleanup --run-id "$RUN_ID"` at the end of the run. Do not remove `$EVIDENCE_DIR`.
 
 ## Proof and skip reporting
 
 - Record the command, stdout, stderr, exit code, and resulting output state for every verified step.
-- Verify side-effect files directly by reading decompressed FASTQ headers, sequence lengths, and quality lengths.
+- Verify side-effect files directly by reading decompressed FASTQ headers, sequence lengths, and quality lengths, or by checking BED row counts, column schemas (10-col pre / 13-col post), and 32-bin TSV stdout counts.
 - Record the feature ID and entry point used with every artifact.
 - Report an unreachable path with the attempted command and the unmet precondition.
 - Do not claim a skipped sub-feature or entry point is verified through another path.
-- `methyl_extract` is currently commented out in the codebase and is not an exposed `fdi` subcommand. Do not treat it as an active feature until it is wired into `fdi`.
 
 ## Feature entry contract
 
@@ -40,7 +39,8 @@ Keep implementation details out of the map. Name only user paths, CLI flags, req
 
 ## Features
 
-- [CLI help, version, and error reporting](./cli-basics.md) covers version flags, root and subcommand help, missing required flags, and missing whitelist errors.
+- [CLI help, version, and error reporting](./cli-basics.md) covers version flags, root and subcommand help (`cell-barcode` and `methyl-extract`), missing required flags, and missing whitelist errors.
 - [Cell barcode extraction on gzipped paired FASTQ](./cell-barcode-gz.md) covers `fdi cell-barcode -Z` on `test_data/`, barcode correction, `CB:Z:` tagging, 5' trimming, and gzipped output integrity.
 - [Plain FASTQ and stdio streaming](./cell-barcode-plain-and-stdio.md) covers uncompressed FASTQ parity with gzipped mode, stdout output via `-c -`, and broken-pipe exit handling.
 - [Barcode matching, ambiguity, and drop filtering](./cell-barcode-filtering.md) covers exact matches, single-mismatch correction, unmatched pair drops, and ambiguous barcode drops on synthetic fixtures.
+- [Methylation and variant extraction from indexed BAM](./methyl-extract.md) covers `fdi methyl-extract` 10-col and 13-col BED output, 32-bin TSV stdout, truth-VCF reconciliation, `--cpu`/`--chunk-size` determinism, filtering knobs, and error contracts.

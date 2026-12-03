@@ -16,7 +16,7 @@ Subcommands:
       and print RUN_ID, PROFILE, FDI_BIN, WORK_DIR, and EVIDENCE_DIR.
 
   doctor [--profile release|debug]
-      Run read-only checks on binary, version, freshness, fixtures, gzip, and cmake.
+      Run read-only checks on binary, version, freshness, fixtures, gzip, cmake, and methyl-fixtures.
 
   run [--profile release|debug] [--run-id <id>] [--evidence-root <dir>]
       --feature <feature-id> --step <step-id> [--expect-exit <code>] [--] <fdi-args...>
@@ -43,6 +43,18 @@ resolve_repo_root() {
     printf '%s\n' "$root"
   else
     (cd -- "$script_dir/../../../.." && pwd -P)
+  fi
+}
+
+resolve_target_dir() {
+  local repo_root="$1"
+  local target_dir="${CARGO_TARGET_DIR:-}"
+  if [[ -z "$target_dir" ]]; then
+    printf '%s/target\n' "$repo_root"
+  elif [[ "$target_dir" == /* ]]; then
+    strip_trailing_slash "$target_dir"
+  else
+    strip_trailing_slash "$repo_root/$target_dir"
   fi
 }
 
@@ -156,10 +168,11 @@ cmd_launch() {
   validate_non_empty "evidence-root" "$evidence_root"
   evidence_root="$(strip_trailing_slash "$evidence_root")"
 
-  local repo_root expected_version fdi_bin work_dir evidence_dir actual_version
+  local repo_root target_dir expected_version fdi_bin work_dir evidence_dir actual_version
   repo_root="$(resolve_repo_root)"
+  target_dir="$(resolve_target_dir "$repo_root")"
   expected_version="$(read_expected_version "$repo_root/Cargo.toml")"
-  fdi_bin="$repo_root/target/$profile/fdi"
+  fdi_bin="$target_dir/$profile/fdi"
   work_dir="/tmp/fdi-verify-work-$run_id"
   evidence_dir="$evidence_root/$run_id"
   ensure_disjoint_dirs "$work_dir" "$evidence_dir"
@@ -207,10 +220,11 @@ cmd_doctor() {
 
   validate_profile "$profile"
 
-  local repo_root expected_version fdi_bin
+  local repo_root target_dir expected_version fdi_bin
   repo_root="$(resolve_repo_root)"
+  target_dir="$(resolve_target_dir "$repo_root")"
   expected_version="$(read_expected_version "$repo_root/Cargo.toml")"
-  fdi_bin="$repo_root/target/$profile/fdi"
+  fdi_bin="$target_dir/$profile/fdi"
 
   local failed=0
   local bin_ok=0
@@ -281,6 +295,14 @@ cmd_doctor() {
     printf 'OK cmake: %s\n' "$cmake_path"
   else
     printf 'WARN cmake: cmake not found in PATH (fresh libz-ng-sys builds require cmake; cached --profile debug builds still work)\n'
+  fi
+
+  if command -v python3 >/dev/null 2>&1 && python3 -c 'import pysam' >/dev/null 2>&1; then
+    printf 'OK methyl-fixtures: python3 (pysam)\n'
+  elif command -v uv >/dev/null 2>&1 && uv run --offline --with pysam python3 -c 'import pysam' >/dev/null 2>&1; then
+    printf 'OK methyl-fixtures: uv offline pysam\n'
+  else
+    printf 'WARN methyl-fixtures: pysam unavailable via python3 or offline uv (methyl-extract synthetic fixtures require pysam; cell-barcode verification still works)\n'
   fi
 
   return "$failed"
@@ -358,9 +380,10 @@ cmd_run() {
     validate_exit_code "$expect_exit"
   fi
 
-  local repo_root fdi_bin work_dir evidence_dir step_dir
+  local repo_root target_dir fdi_bin work_dir evidence_dir step_dir
   repo_root="$(resolve_repo_root)"
-  fdi_bin="$repo_root/target/$profile/fdi"
+  target_dir="$(resolve_target_dir "$repo_root")"
+  fdi_bin="$target_dir/$profile/fdi"
   work_dir="/tmp/fdi-verify-work-$run_id"
   evidence_dir="$evidence_root/$run_id"
   ensure_disjoint_dirs "$work_dir" "$evidence_dir"

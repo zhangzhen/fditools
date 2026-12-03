@@ -30,5 +30,5 @@ Preconditions:
 ## Gotchas
 
 - Passing `-Z` with plain uncompressed FASTQ inputs or omitting `-Z` with `.fastq.gz` inputs breaks reading because `-Z` toggles both reader and writer compression.
-- The 10-read `test_data/` fixture produces about 2 KB of output, which fits inside the Linux pipe buffer. Repeat the fixture to exceed 64 KB when verifying actual `BrokenPipe` handling.
+- The 10-read `test_data/` fixture produces about 3.3 KB of output per mate (3,370 bytes), which fits inside the Linux pipe buffer. Repeat the fixture to exceed 64 KB when verifying actual `BrokenPipe` handling.
 - Do not pass `-` for both `-a` and `-b` (or both `-c` and `-d`) in the same command, because paired reads cannot share a single unmultiplexed stdin or stdout stream.
