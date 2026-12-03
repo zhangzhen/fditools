@@ -2,10 +2,8 @@
 
 .agents/plans/**
 
-.claude/plans/**
-.claude/worktrees/**
-.claude/settings.local.json
-.claude/__pycache__
+.claude/
 CLAUDE.local.md
+legacy/
 
 .DS_Store
