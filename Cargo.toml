@@ -2,6 +2,7 @@
 name = "fditools"
 version = "0.1.0"
 edition = "2021"
+rust-version = "1.98.1"
 license = "MIT"
 
 [lib]
@@ -30,6 +31,8 @@ num_cpus = "1.16.0"
 rayon = "1.10.0"
 rust-htslib = "0.49.0"
 rust-lapper = "1.1.0"
+seqair = "0.10.1"
+seqair-types = "0.4.1"
 serde = { version = "1.0.219", features = ["derive"] }
 smartstring = { version = "1.0.1", features = ["serde"] }
 termcolor = "1.4.1"
@@ -39,3 +42,4 @@ triple_accel = "0.4.0"
 proptest = "1.6.0"
 rstest = "0.25.0"
 tempfile = "3.19.1"
+
